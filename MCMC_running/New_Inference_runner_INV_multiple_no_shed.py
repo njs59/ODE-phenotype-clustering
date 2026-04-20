@@ -24,12 +24,8 @@ import pandas as pd
 # pro_models = ['SA', 'cst']
 pro_models = ['Cell_num']
 
-# shed_models = ['cst', 'SA', 'Cell_num']
-# # shed_models = ['cst']
+
 shed_model = 'no'
-
-# split_ratio_models = ['Shed']
-
 
 
 thresh_method = 'otsu'
@@ -129,9 +125,6 @@ for h in range(len(pro_models)):
     chains = mcmc.run()
     print(chains)
 
-
-    # pints.plot.trace(chains, n_percentiles=99)
-    # plt.show()
 
     # Save 2D cluster areas array to csv
 

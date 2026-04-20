@@ -31,16 +31,10 @@ import scipy.optimize
 
 
 
-# pro_models = ['cst', 'SA', 'Cell_num']
-# # pro_models = ['SA']
 proliferation_model = 'no'
 
 shed_models = ['cst', 'SA', 'Cell_num']
 # shed_models = ['cst']
-
-
-# split_ratio_models = ['Shed']
-
 
 
 thresh_method = 'otsu'
