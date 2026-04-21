@@ -38,10 +38,10 @@ thresh_method = 'otsu'
 
 
 # Define the column names
-mini_multi_cols = ['Prolif model', 'Shed model', 'AIC', 'BIC', 'b_low', 'b_good', 'b_high', 'p_low', 'p_good', 'p_high', 's_low', 's_good', 's_high', 'N_low', 'N_good', 'N_high']
+columns = ['Prolif model', 'Shed model', 'AIC', 'BIC', 'b', 'p', 'q', 'N']
 
 # Create an empty DataFrame with 7 rows and the specified columns
-df_out = pd.DataFrame(columns=mini_multi_cols, index=range(len(shed_models)))
+df_out = pd.DataFrame(columns=columns, index=range(len(shed_models)))
 
 
 
@@ -133,39 +133,11 @@ for h in range(len(shed_models)):
 
     boundaries_3d = pints.RectangularBoundaries(prior_arr_lower, prior_arr_upper)
 
-
-    opt = pints.OptimisationController(log_likelihood, param_start_low, boundaries=boundaries_3d, method=pints.CMAES)
-    opt.set_log_to_screen(False)
-    y1_low, g1_low = opt.run()
-    print('Estimated parameters from low:')
-    print(y1_low)
-
     opt = pints.OptimisationController(log_likelihood, param_start_good, boundaries=boundaries_3d, method=pints.CMAES)
     opt.set_log_to_screen(False)
     y1, g1 = opt.run()
     print('Estimated parameters from good:')
     print(y1)
-
-    opt = pints.OptimisationController(log_likelihood, param_start_high, boundaries=boundaries_3d, method=pints.CMAES)
-    opt.set_log_to_screen(False)
-    y1_high, g1_high = opt.run()
-    print('Estimated parameters from high:')
-    print(y1_high)
-
-
-    
-    chi2 = scipy.stats.chi2.ppf(0.95, df=1)
-    log_likelihood_min = log_likelihood(y1) - chi2 / 2
-    print(log_likelihood_min)
-
-
-    def log_likelihood_bounds(i):
-        def func(value):
-            y = y1.copy()
-            y[i] = value[0] # value is passed as an array
-            return (log_likelihood(y) - log_likelihood_min)**2
-        return func
-
 
 
     AIC = 2*len(y1) - 2*log_likelihood(y1)
@@ -181,41 +153,15 @@ for h in range(len(shed_models)):
 
     print('Estimated parameters:')
     print(y1)
-    # print('Confidence interval b = ' + str([b_min, b_max]))
-    # print('Confidence interval p = ' + str([p_min, p_max]))
-    # print('Confidence interval s = ' + str([s_min, s_max]))
-    # print('Confidence interval N = ' + str([N_min, N_max]))
-
-    print('AIC = ', AIC)
-    print('BIC = ', BIC)
-
-
-
-
-    # print('Shape', df_out.shape)
-    # print('INdex is', index)
-    # print('Value to override', df_out.iloc[index,0])
 
     df_out.iloc[index,0] = proliferation_model
     df_out.iloc[index,1] = shed_model
     df_out.iloc[index,2] = AIC
     df_out.iloc[index,3] = BIC
-    df_out.iloc[index,4] = y1_low[0]
-    df_out.iloc[index,5] = y1[0]
-    df_out.iloc[index,6] = y1_high[0]
-    df_out.iloc[index,7] = 'N/A'
-    df_out.iloc[index,8] = 'N/A'
-    df_out.iloc[index,9] = 'N/A'
-    df_out.iloc[index,10] = y1_low[1]
-    df_out.iloc[index,11] = y1[1]
-    df_out.iloc[index,12] = y1_high[1]
-    df_out.iloc[index,13] = y1_low[2]
-    df_out.iloc[index,14] = y1[2]
-    df_out.iloc[index,15] = y1_high[2]
-    # df_out.iloc[index,8] = f"[{b_min}, {b_max}]"
-    # df_out.iloc[index,9] = f"[{p_min}, {p_max}]"
-    # df_out.iloc[index,10] = f"[{s_min}, {s_max}]"
-    # df_out.iloc[index,11] = f"[{N_min}, {N_max}]"
+    df_out.iloc[index,4] = y1[0]
+    df_out.iloc[index,5] = 'N/A'
+    df_out.iloc[index,6] = y1[1]
+    df_out.iloc[index,7] = y1[2]
 
     time_after = time.time()
 
@@ -225,7 +171,8 @@ for h in range(len(shed_models)):
 
 
 # Save the DataFrame to a CSV file
-save_loc = '/Users/Nathan/Documents/Oxford/DPhil/clusters/new_worked_example_homogeneous_3_stats_central_standardised/MLE_and_ICs/'
-# df_out.to_csv(save_loc + 'INV_Model_summary_outputs.csv', index=False)
-# df_out.to_csv(save_loc + 'INV_Model_summary_outputs_no_prolif_mini_cols.csv', index=False)
-df_out.to_csv(save_loc + 'INV_Model_summary_outputs_no_prolif_mini_cols_3_starts.csv', index=False)
+save_loc = (BASE_DIR.parent / 'MLE_outputs')
+save_loc.mkdir(parents=True, exist_ok=True)
+csv_path = (save_loc / f"INV_Model_summary_no_prolif_outputs.csv")
+
+df_out.to_csv(csv_path, index=False, header=True)

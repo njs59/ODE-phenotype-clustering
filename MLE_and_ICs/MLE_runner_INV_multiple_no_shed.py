@@ -22,7 +22,6 @@ import matplotlib.pyplot as plt
 from scipy.stats import moment
 import pandas as pd
 
-# import cluster_inference_operators as clus_infer_oper
 
 import scipy.stats
 import scipy.optimize
@@ -38,7 +37,7 @@ pro_models = ['cst', 'SA', 'Cell_num']
 shed_model = 'no'
 
 # Define the column names
-columns = ['Prolif model', 'Shed model', 'AIC', 'BIC', 'b', 'p', 's', 'N', 'b CI', 'p CI', 's CI', 'N CI']
+columns = ['Prolif model', 'Shed model', 'AIC', 'BIC', 'b', 'p', 'q', 'N']
 
 # Create an empty DataFrame with 7 rows and the specified columns
 df_out = pd.DataFrame(columns=columns, index=range(len(pro_models)))
@@ -141,47 +140,6 @@ for g in range(len(pro_models)):
     y1, g1 = opt.run()
     print('Estimated parameters from good:')
     print(y1)
-    
-    chi2 = scipy.stats.chi2.ppf(0.95, df=1)
-    log_likelihood_min = log_likelihood(y1) - chi2 / 2
-    print(log_likelihood_min)
-
-
-    def log_likelihood_bounds(i):
-        def func(value):
-            y = y1.copy()
-            y[i] = value[0] # value is passed as an array
-            return (log_likelihood(y) - log_likelihood_min)**2
-        return func
-
-    # Example for i = 0
-    if y1[0] < 1e-09:
-        b_min = 0
-    else:
-        res = scipy.optimize.minimize(log_likelihood_bounds(0), x0=[0.9 * y1[0]])
-        b_min = res.x[0]
-    res = scipy.optimize.minimize(log_likelihood_bounds(0), x0=[1.1 * y1[0]])
-    b_max = res.x[0]
-    print('Confidence interval b = ' + str([b_min, b_max]))
-
-    if y1[1] < 1e-09:
-        p_min = 0
-    else:
-        res = scipy.optimize.minimize(log_likelihood_bounds(1), x0=[0.9 * y1[1]])
-        p_min = res.x[0]
-    res = scipy.optimize.minimize(log_likelihood_bounds(1), x0=[1.1 * y1[1]])
-    p_max = res.x[0]
-    print('Confidence interval p = ' + str([p_min, p_max]))
-
-    if y1[2] < 1e-09:
-        N_min = 0
-    else:
-        res = scipy.optimize.minimize(log_likelihood_bounds(3), x0=[0.9 * y1[2]])
-        N_min = res.x[0]
-    res = scipy.optimize.minimize(log_likelihood_bounds(3), x0=[1.1 * y1[2]])
-    N_max = res.x[0]
-    print('Confidence interval N = ' + str([N_min, N_max]))
-
 
     AIC = 2*len(y1) - 2*log_likelihood(y1)
 
@@ -194,15 +152,6 @@ for g in range(len(pro_models)):
 
 
 
-    print('Confidence interval b = ' + str([b_min, b_max]))
-    print('Confidence interval p = ' + str([p_min, p_max]))
-    # print('Confidence interval s = ' + str([s_min, s_max]))
-    print('Confidence interval N = ' + str([N_min, N_max]))
-
-    print('AIC = ', AIC)
-    print('BIC = ', BIC)
-
-
     df_out.iloc[index,0] = proliferation_model
     df_out.iloc[index,1] = shed_model
     df_out.iloc[index,2] = AIC
@@ -211,10 +160,6 @@ for g in range(len(pro_models)):
     df_out.iloc[index,5] = y1[1]
     df_out.iloc[index,6] = 'N/A'
     df_out.iloc[index,7] = y1[2]
-    df_out.iloc[index,8] = f"[{b_min}, {b_max}]"
-    df_out.iloc[index,9] = f"[{p_min}, {p_max}]"
-    df_out.iloc[index,10] = 'N/A'
-    df_out.iloc[index,11] = f"[{N_min}, {N_max}]"
     time_after = time.time()
 
     t_tot_step = time_after - time_before
