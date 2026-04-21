@@ -8,6 +8,7 @@ import time
 
 import sys
 import os
+from pathlib import Path
 
 # Add the parent directory (folder_a) to the system path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -33,30 +34,17 @@ import scipy.optimize
 
 
 
+pro_models = ['cst', 'SA', 'Cell_num']
+# pro_models = ['Cell_num']
 
-
-
-# pro_models = ['cst', 'SA', 'Cell_num']
-pro_models = ['Cell_num']
-
-# shed_models = ['cst', 'SA', 'Cell_num']
-shed_models = ['cst']
-
-
-# split_ratio_models = ['Shed']
-
-
-
-thresh_method = 'otsu'
+shed_models = ['cst', 'SA', 'Cell_num']
+# shed_models = ['cst']
 
 
 # Define the column names
 columns = ['Prolif model', 'Shed model', 'AIC', 'BIC', 'b', 'p', 's', 'N', 'b CI', 'p CI', 's CI', 'N CI']
-# mini_cols = ['Prolif model', 'Shed model', 'AIC', 'BIC', 'b', 'p', 's', 'N']
-# mini_multi_cols = ['Prolif model', 'Shed model', 'AIC', 'BIC', 'b_low', 'b_good', 'b_high', 'p_low', 'p_good', 'p_high', 's_low', 's_good', 's_high', 'N_low', 'N_good', 'N_high']
 
 # Create an empty DataFrame with 7 rows and the specified columns
-# df_out = pd.DataFrame(columns=mini_multi_cols, index=range(len(pro_models)*len(shed_models)))
 df_out = pd.DataFrame(columns=columns, index=range(len(pro_models)*len(shed_models)))
 
 
@@ -98,7 +86,6 @@ for g in range(len(pro_models)):
             print('Unrecognised model')
 
 
-        # true_parameters = [0.0003, 0.001, 0.0001, 900]
 
         param_start_low = [1e-05, 1e-04, 1e-05, 100]
         param_start_good = [2e-04, 3e-03, 1e-03, 1200]
@@ -106,7 +93,13 @@ for g in range(len(pro_models)):
 
 
         times = np.linspace(22, 74, 53)
-        df = pd.read_csv('/Users/Nathan/Documents/Oxford/DPhil/clusters/worked_example/data_analysis_outputs/csv_files/2017-03-16/otsu_method/3D_INV_multi_t_1.csv', header=None)
+        # Path to this script (inside MCMC_analysis)
+        BASE_DIR = Path(__file__).resolve().parent
+
+        # Path to data folder
+        csv_path = (BASE_DIR.parent / 'data' / '3D_INV_multi_t_1.csv').resolve()
+
+        df = pd.read_csv(csv_path, header=None)
         data_values = np.transpose(df.to_numpy())
         data_values = data_values[22:75,:]
 
@@ -141,7 +134,6 @@ for g in range(len(pro_models)):
         print('Original problem dimension: ' + str(problem.n_parameters()))
         print('New dimension: ' + str(log_likelihood.n_parameters()))
 
-        # true_parameters += noise_arr
 
         param_start_low += noise_arr
         param_start_good += noise_arr
@@ -156,47 +148,23 @@ for g in range(len(pro_models)):
         # Create a list with the specified size filled with a placeholder value
         prior_arr_lower = [placeholder_lower_value for _ in range(size)]
         prior_arr_upper = [placeholder_upper_value for _ in range(size)]
-        # prior_arr_lower[0] = 0.000001
         prior_arr_lower[0] = 0
         prior_arr_upper[0] = 0.001
-        # prior_arr_lower[1] = 0.0001
         prior_arr_lower[1] = 0
         prior_arr_upper[1] = 0.1
         prior_arr_lower[2] = 0
-        # prior_arr_lower[2] = 0.00001
         prior_arr_upper[2] = 0.1
         prior_arr_lower[3] = 1
         prior_arr_upper[3] = 4000
 
-        # y0 = true_parameters
-
-
 
         boundaries_3d = pints.RectangularBoundaries(prior_arr_lower, prior_arr_upper)
-        # boundaries_3d = pints.RectangularBoundaries(lower_95, upper_95)
-
-        # pints.XNES
-        # pints.CMAES
-
-
-        # opt = pints.OptimisationController(log_likelihood, param_start_low, boundaries=boundaries_3d, method=pints.CMAES)
-        # opt.set_log_to_screen(False)
-        # y1_low, g1_low = opt.run()
-        # print('Estimated parameters from low:')
-        # print(y1_low)
 
         opt = pints.OptimisationController(log_likelihood, param_start_good, boundaries=boundaries_3d, method=pints.CMAES)
         opt.set_log_to_screen(False)
         y1, g1 = opt.run()
         print('Estimated parameters from good:')
         print(y1)
-
-        # opt = pints.OptimisationController(log_likelihood, param_start_high, boundaries=boundaries_3d, method=pints.CMAES)
-        # opt.set_log_to_screen(False)
-        # y1_high, g1_high = opt.run()
-        # print('Estimated parameters from high:')
-        # print(y1_high)
-
         
         chi2 = scipy.stats.chi2.ppf(0.95, df=1)
         log_likelihood_min = log_likelihood(y1) - chi2 / 2
@@ -271,11 +239,6 @@ for g in range(len(pro_models)):
 
 
 
-
-        # print('Shape', df_out.shape)
-        # print('INdex is', index)
-        # print('Value to override', df_out.iloc[index,0])
-
         df_out.iloc[index,0] = proliferation_model
         df_out.iloc[index,1] = shed_model
         df_out.iloc[index,2] = AIC
@@ -284,18 +247,6 @@ for g in range(len(pro_models)):
         df_out.iloc[index,5] = y1[1]
         df_out.iloc[index,6] = y1[2]
         df_out.iloc[index,7] = y1[3]
-        # df_out.iloc[index,4] = y1_low[0]
-        # df_out.iloc[index,5] = y1[0]
-        # df_out.iloc[index,6] = y1_high[0]
-        # df_out.iloc[index,7] = y1_low[1]
-        # df_out.iloc[index,8] = y1[1]
-        # df_out.iloc[index,9] = y1_high[1]
-        # df_out.iloc[index,10] = y1_low[2]
-        # df_out.iloc[index,11] = y1[2]
-        # df_out.iloc[index,12] = y1_high[2]
-        # df_out.iloc[index,13] = y1_low[3]
-        # df_out.iloc[index,14] = y1[3]
-        # df_out.iloc[index,15] = y1_high[3]
         df_out.iloc[index,8] = f"[{b_min}, {b_max}]"
         df_out.iloc[index,9] = f"[{p_min}, {p_max}]"
         df_out.iloc[index,10] = f"[{s_min}, {s_max}]"
@@ -307,11 +258,10 @@ for g in range(len(pro_models)):
 
         print('Time for simulation', index + 1, 'secs:', t_tot_step)
 
+save_loc = (BASE_DIR.parent / 'MLE_outputs')
+save_loc.mkdir(parents=True, exist_ok=True)
 
 
-# Save the DataFrame to a CSV file
-save_loc = '/Users/Nathan/Documents/Oxford/DPhil/clusters/new_worked_example_homogeneous_3_stats_raw/MLE_and_ICs/'
-# df_out.to_csv(save_loc + 'INV_Model_summary_outputs.csv', index=False)
-# df_out.to_csv(save_loc + 'INV_Model_summary_outputs_mini_cols_3_starts.csv', index=False)
-# df_out.to_csv(save_loc + 'INV_Model_summary_outputs_model_of_interest_run_2.csv', index=False)
-df_out.to_csv(save_loc + 'INV_Model_summary_outputs_mini_cols.csv', index=False)
+csv_path = (save_loc / f"INV_Model_summary_outputs.csv")
+
+df_out.to_csv(csv_path, index=False, header=True)

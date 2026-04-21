@@ -106,7 +106,6 @@ for h in range(len(pro_models)):
 
         problem = pints.MultiOutputProblem(model, times, out_array)
 
-        # log_likelihood = pints.GaussianLogLikelihood(problem)
         log_likelihood = pints.LogNormalLogLikelihood(problem)
 
         print('Original problem dimension: ' + str(problem.n_parameters()))
@@ -123,14 +122,11 @@ for h in range(len(pro_models)):
         # Create a list with the specified size filled with a placeholder value
         prior_arr_lower = [placeholder_lower_value for _ in range(size)]
         prior_arr_upper = [placeholder_upper_value for _ in range(size)]
-        # prior_arr_lower[0] = 0.000001
         prior_arr_lower[0] = 0
         prior_arr_upper[0] = 0.001
-        # prior_arr_lower[1] = 0.0001
         prior_arr_lower[1] = 0
         prior_arr_upper[1] = 0.1
         prior_arr_lower[2] = 0
-        # prior_arr_lower[2] = 0.00001
         prior_arr_upper[2] = 0.1
         prior_arr_lower[3] = 1
         prior_arr_upper[3] = 4000
@@ -156,10 +152,7 @@ for h in range(len(pro_models)):
         print(chains)
 
 
-        # pints.plot.trace(chains, n_percentiles=99)
-        # plt.show()
-
-        # Save 2D cluster areas array to csv
+        # Save array to csv
 
         chains_reshaped = chains.reshape(chains.shape[0], -1)
         df_chains = pd.DataFrame(chains_reshaped)
@@ -168,8 +161,8 @@ for h in range(len(pro_models)):
         save_dir.mkdir(parents=True, exist_ok=True)
         csv_path = (save_dir
             / f"Stored_chains_Shedding_INV_22_3D_log_normal_{ITERS}_iters_"
-            f"_pro_model_{proliferation_model}_"
-            f"Shed_model_{shed_model}_updated_run.csv"
+            f"pro_model_{proliferation_model}_"
+            f"Shed_model_{shed_model}.csv"
         )
 
         df_chains.to_csv(csv_path, index=False, header=False)

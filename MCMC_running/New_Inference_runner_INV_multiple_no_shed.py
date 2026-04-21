@@ -15,6 +15,7 @@ import Model_structures.Model_class_Cell_num_prolif as toy_Cell_num
 import matplotlib.pyplot as plt
 from scipy.stats import moment
 import pandas as pd
+from pathlib import Path
 
 
 
@@ -47,10 +48,15 @@ for h in range(len(pro_models)):
 
 
     true_parameters = [0.0003, 0.001, 900]
-
-
     times = np.linspace(22, 74, 53)
-    df = pd.read_csv('/Users/Nathan/Documents/Oxford/DPhil/clusters/worked_example/data_analysis_outputs/csv_files/2017-03-16/otsu_method/3D_INV_multi_t_1.csv', header=None)
+
+    # Path to this script (inside MCMC_analysis)
+    BASE_DIR = Path(__file__).resolve().parent
+
+    # Path to data folder
+    csv_path = (BASE_DIR.parent / 'data' / '3D_INV_multi_t_1.csv').resolve()
+
+    df = pd.read_csv(csv_path, header=None)
     data_values = np.transpose(df.to_numpy())
     data_values = data_values[22:75,:]
 
@@ -79,7 +85,6 @@ for h in range(len(pro_models)):
 
     problem = pints.MultiOutputProblem(model, times, out_array)
 
-    # log_likelihood = pints.GaussianLogLikelihood(problem)
     log_likelihood = pints.LogNormalLogLikelihood(problem)
 
     print('Original problem dimension: ' + str(problem.n_parameters()))
@@ -96,10 +101,8 @@ for h in range(len(pro_models)):
     # Create a list with the specified size filled with a placeholder value
     prior_arr_lower = [placeholder_lower_value for _ in range(size)]
     prior_arr_upper = [placeholder_upper_value for _ in range(size)]
-    # prior_arr_lower[0] = 0.000001
     prior_arr_lower[0] = 0
     prior_arr_upper[0] = 0.001
-    # prior_arr_lower[1] = 0.0001
     prior_arr_lower[1] = 0
     prior_arr_upper[1] = 0.1
     prior_arr_lower[2] = 1
@@ -126,14 +129,17 @@ for h in range(len(pro_models)):
     print(chains)
 
 
-    # Save 2D cluster areas array to csv
+    # Save array to csv
 
     chains_reshaped = chains.reshape(chains.shape[0], -1)
     df_chains = pd.DataFrame(chains_reshaped)
-    save_loc = '/Users/Nathan/Documents/Oxford/DPhil/clusters/new_worked_example_homogeneous_3_stats_raw/Stored_MCMC_chains/'
-    chains_csv_name_list = save_loc + 'Stored_chains_Shedding_INV_22_3D_log_normal_',str(ITERS), '_iters_' 'thresh_', thresh_method, '_pro_model_', proliferation_model, '_Shed_model_', shed_model, '_updated_run.csv'        
-    chains_csv_name_list_2  =''.join(chains_csv_name_list)
-    df_chains.to_csv(chains_csv_name_list_2, index=False, header=False)
+    save_dir = (BASE_DIR.parent / 'Stored_MCMC_chains')
+    save_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = (save_dir
+        / f"Stored_chains_Shedding_INV_22_3D_log_normal_{ITERS}_iters_"
+        f"pro_model_{proliferation_model}_"
+        f"Shed_model_{shed_model}.csv"
+    )
 
 
 
