@@ -203,7 +203,7 @@ for i in range(len(pro_models)):
     plt.hist(AllChains_INV[:,3], weights=weights_INV, alpha=0.7)
     weights_COMBO = np.ones_like(AllChains_COMBO[:,3]) / len(AllChains_COMBO[:,3])
     plt.hist(AllChains_COMBO[:,3], weights=weights_COMBO, alpha=0.7)
-    plt.xlabel('r"$N_{\mathrm{TOT}}$", (Initial condition)', fontsize=14)
+    plt.xlabel('r"$N_{0}$", (Initial condition)', fontsize=14)
     plt.xticks(fontsize = 14)
     plt.legend(['Proliferative', 'Invasive', 'Co-culture'], fontsize=14)
     plt.show()
@@ -211,7 +211,7 @@ for i in range(len(pro_models)):
 
 
 
-    parameter_names = ["b","p","q", r"$N_{\mathrm{TOT}}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$"]
+    parameter_names = ["b","p","q", r"$N_{0}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$"]
     df_INV = pd.DataFrame(AllChains_INV, columns=parameter_names)
     df_INV['Thresh method'] = thresh_method
     df_INV['Proliferation method'] = proliferation_model
@@ -232,8 +232,8 @@ for i in range(len(pro_models)):
     df = pd.concat([df, df_COMBO], axis=0)
 
     df_out = df
-    sns.pairplot(df[["b","p","q",r"$N_{\mathrm{TOT}}$","Experiment type"]], corner=True, kind='kde', hue="Experiment type")
-    sns.pairplot(df[["b","p","q",r"$N_{\mathrm{TOT}}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$","Experiment type"]], corner=True, kind='kde', hue="Experiment type")
+    sns.pairplot(df[["b","p","q",r"$N_{0}$","Experiment type"]], corner=True, kind='kde', hue="Experiment type")
+    sns.pairplot(df[["b","p","q",r"$N_{0}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$","Experiment type"]], corner=True, kind='kde', hue="Experiment type")
     
 plt.show()
 plt.show()

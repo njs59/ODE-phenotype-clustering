@@ -102,7 +102,7 @@ for j in range(len(phenotypes)):
                 AllChains_add = load_original_arr[I+1,2000:,:]
                 AllChains = np.concatenate((AllChains,AllChains_add), axis=0)
 
-            parameter_names = ["b","p",r"$N_{\mathrm{TOT}}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$"]
+            parameter_names = ["b","p",r"$N_{0}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$"]
             
             df = pd.DataFrame(AllChains, columns=parameter_names)
             df['Shed model'] = shed_model
@@ -113,7 +113,7 @@ for j in range(len(phenotypes)):
                 df_out = df
             else:
                 df_out = pd.concat([df_out, df], axis=0)
-            g = sns.pairplot(df_out[["b","p",r"$N_{\mathrm{TOT}}$"]], corner=True, kind='hist')
+            g = sns.pairplot(df_out[["b","p",r"$N_{0}$"]], corner=True, kind='hist')
                     
             # Increase axis label fontsize (bottom row and left column only are visible)
             for ax in g.axes[-1, :]:     # bottom row x-labels
@@ -154,7 +154,7 @@ for j in range(len(phenotypes)):
             plt.tight_layout(pad=1.2)
             plt.show()
 
-            g = sns.pairplot(df_out[["b","p",r"$N_{\mathrm{TOT}}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$"]], corner=True, kind='hist')
+            g = sns.pairplot(df_out[["b","p",r"$N_{0}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$"]], corner=True, kind='hist')
                             
             # Increase axis label fontsize (bottom row and left column only are visible)
             for ax in g.axes[-1, :]:     # bottom row x-labels

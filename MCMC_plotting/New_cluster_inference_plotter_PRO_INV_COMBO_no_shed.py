@@ -199,7 +199,7 @@ for i in range(len(pro_models)):
 
 
 
-    parameter_names = ["b","p",r"$N_{\mathrm{TOT}}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$"]
+    parameter_names = ["b","p",r"$N_{0}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$"]
     df_INV = pd.DataFrame(AllChains_INV, columns=parameter_names)
     df_INV['Thresh method'] = thresh_method
     df_INV['Proliferation method'] = proliferation_model
@@ -221,8 +221,8 @@ for i in range(len(pro_models)):
 
 
     df_out = df
-    sns.pairplot(df_out[["b","p",r"$N_{\mathrm{TOT}}$","Experiment type"]], corner=True, kind='kde', hue="Experiment type")
-    sns.pairplot(df_out[["b","p",r"$N_{\mathrm{TOT}}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$","Experiment type"]], corner=True, kind='kde', hue="Experiment type")
+    sns.pairplot(df_out[["b","p",r"$N_{0}$","Experiment type"]], corner=True, kind='kde', hue="Experiment type")
+    sns.pairplot(df_out[["b","p",r"$N_{0}$", r"$\sigma_{0}$", r"$\sigma_{1}$", r"$\sigma_{2}$","Experiment type"]], corner=True, kind='kde', hue="Experiment type")
     
 plt.show()
 plt.show()
